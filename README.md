@@ -23,6 +23,7 @@ GPTの利用枠についても、5時間枠と週間枠の残量やリセット�
 | 言語・スタイル | ![TypeScript](https://img.shields.io/badge/-TypeScript-555.svg?logo=typescript&style=flat) ![JavaScript](https://img.shields.io/badge/-JavaScript-276DC3.svg?logo=javascript&style=flat) ![CSS3](https://img.shields.io/badge/-CSS3-1572B6.svg?logo=css3&style=flat) |
 | フレームワーク・ライブラリ | ![Next.js](https://img.shields.io/badge/-Next.js-000000?style=flat&logo=next.js) ![React](https://img.shields.io/badge/-React-555.svg?logo=react&style=flat) |
 | 実行環境 | ![Node.js](https://img.shields.io/badge/-Node.js-555.svg?logo=nodedotjs&style=flat) |
+| ホスティング（移行後） | ![Vercel](https://img.shields.io/badge/-Vercel-000000?style=flat&logo=vercel) |
 
 ## 開発資料
 
