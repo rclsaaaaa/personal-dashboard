@@ -6,8 +6,8 @@ import { Header } from '@/components/Header'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-    title: 'Next Todo App',
-    description: 'Simple and premium todo management',
+    title: 'Personal Dashboard',
+    description: 'Manage your tasks with Personal Dashboard',
 }
 
 export default function RootLayout({
