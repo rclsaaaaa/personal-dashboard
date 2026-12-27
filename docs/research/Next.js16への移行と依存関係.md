@@ -22,7 +22,7 @@
 
 [公式サポート方針](https://nextjs.org/support-policy)ではNext.js 15のセキュリティ修正提供は2027-01-31まで。既存ReactとAuth0の依存条件も合わないため、本格的な実装前に16系へ移行する。手順の基準は[公式移行ガイド](https://nextjs.org/docs/app/guides/upgrading/version-16)。
 
-- 既存のApp Routerを流用する。調査した認証処理はすでに非同期のcookiesとparamsを使用している。旧認証の撤去は[既存アプリ調査](existing-application.md)に従う。
+- 既存のApp Routerを流用する。調査した認証処理はすでに非同期のcookiesとparamsを使用している。旧認証の撤去は[既存アプリ調査](既存アプリの現状調査.md)に従う。
 - 既存のmiddlewareはない。Auth0導入時に[Next.js 16のProxy](https://auth0.com/blog/whats-new-nextjs-16/)を使い、データ取得側の本人確認も残す。
 - [Next.js設定](../../next.config.ts)に独自Webpack設定はない。標準化されたTurbopackで開発起動・本番ビルドを検証する。Sentry導入後にも確認する。
 - [TypeScript設定](../../tsconfig.json)のJSX変換や生成型の自動変更をレビューする。型エラーを抑制するための設定緩和は行わない。
