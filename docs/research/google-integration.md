@@ -16,7 +16,7 @@
 
 ## 2. データの境界
 
-Google Cloudは1プロジェクト、[サービスアカウント](https://cloud.google.com/iam/docs/service-account-overview)はstg用と本番用の2つ。通常のGoogleアカウントを環境ごとに新規作成する必要はない。
+Google Cloudは1プロジェクト、[サービスアカウント](https://cloud.google.com/iam/docs/service-account-overview)はstaging用と本番用の2つ。通常のGoogleアカウントを環境ごとに新規作成する必要はない。
 
 - 検証用にはダミーカレンダーとダミーファイル、本番用には本人のメインカレンダーと対象ファイルだけを個別に閲覧共有する。書き込み権限は不要。
 - [OIDCクレーム](https://vercel.com/docs/oidc/reference)で発行元、対象、チーム、プロジェクト、環境を限定する。Productionだけが本番用の権限を借用できることを検証する。[Previewの共有範囲](infrastructure.md)にも注意する。

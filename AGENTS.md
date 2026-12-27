@@ -19,7 +19,7 @@
 ## CI
 
 - PR向けLintの導入・更新には、利用可能なら `$setup-ci` を使う。既存の `.github/workflows/ci.yml` を優先する。
-- `develop`・`main` 向けのPRで `npm run lint` を実行し、ブランチ保護で必須のチェック名 `Lint` を維持する。
+- `develop`・`staging`・`main` 向けのPRで `npm run lint` を実行し、ブランチ保護で必須のチェック名 `Lint` を維持する。
 
 # Review instructions
 
