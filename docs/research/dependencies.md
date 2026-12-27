@@ -42,7 +42,7 @@
 
 ## 4. 検証順序と完了条件
 
-1. Node.js 24系で既存構成の動作を確認する。[CI](../../.github/workflows/ci.yml)は現在develop・main向け。stg向けPRの追加、型検査、テスト、ビルドの段階的な追加を提案する。必須チェック名は `Lint` を維持する。
+1. Node.js 24系で既存構成の動作を確認する。[CI](../../.github/workflows/ci.yml)はdevelop・staging・main向けのPRでLintを実行する。型検査、テスト、ビルドの段階的な追加を提案する。必須チェック名は `Lint` を維持する。
 2. Next.js・React・Lint設定を更新し、クリーンな依存解決、開発起動、Lint、型検査、本番ビルドを確認する。CIに本番の秘密情報を要求しない。
 3. Auth0、Google認可、Sentryを段階的に導入してビルドと動作を再確認する。更新の影響と新しい連携の問題を切り分ける。
 4. 自作認証とTodoへの依存を解消後、SimpleWebAuthn、Prisma、Prisma Client、postinstallのprisma generateを撤去する。既存DBの削除は含めない。

@@ -8,20 +8,20 @@
 
 ## 2. ブランチとデータの境界
 
-作業ブランチ → develop → stg → main の順でレビューとマージを行う案。ローカルはマージ前の作業用。devとstgは各ブランチへのマージ後に確認する。
+作業ブランチ → develop → staging → main の順でレビューとマージを行う案。ローカルはマージ前の作業用。devとstagingは各ブランチへのマージ後に確認する。
 
 | 利用場面 | 対象 | Vercel | データ・用途 |
 |---|---|---|---|
 | ローカル | 作業ブランチ | Development相当 | モックで実装・テスト |
 | PR確認 | feature等 | Preview | モックで個別確認。正式なdevとは別 |
 | dev | develop | Preview | モックで統合確認 |
-| stg | stg | Preview | 検証用Auth0・Google APIとダミーデータでリリース判定 |
+| staging | staging | Preview | 検証用Auth0・Google APIとダミーデータでリリース判定 |
 | prod | main | Production | 本人認証後に本番データを閲覧 |
 
 管理負担を抑えるためVercelは1プロジェクト。[標準環境](https://vercel.com/docs/deployments/environments)と[ブランチ別環境変数](https://vercel.com/docs/environment-variables)を使い、有料のCustom Environmentsや独立した検証プロジェクトは使用しない。
 
-- devとstgは同じPreviewに属する。[標準OIDCのsub](https://vercel.com/docs/oidc/reference)ではブランチを区別できない。環境変数による接続先の切り替えだけで権限分離を保証しない。Preview全体から本番データを隔離する。
-- [Google連携](google-integration.md)は1プロジェクト内で検証用・本番用の権限を分ける。Auth0の許可URL、セッション用秘密情報も検証・本番で分離する。stgの安定した戻り先URLとPreview保護の共存をPoCで確認する。
+- devとstagingは同じPreviewに属する。[標準OIDCのsub](https://vercel.com/docs/oidc/reference)ではブランチを区別できない。環境変数による接続先の切り替えだけで権限分離を保証しない。Preview全体から本番データを隔離する。
+- [Google連携](google-integration.md)は1プロジェクト内で検証用・本番用の権限を分ける。Auth0の許可URL、セッション用秘密情報も検証・本番で分離する。stagingの安定した戻り先URLとPreview保護の共存をPoCで確認する。
 - 実際の秘密情報は本人が管理画面に直接設定する。公開用変数に含めずローカルにも保存しない。Productionで設定が欠けた場合やモックが指定された場合はアクセスを拒否する。
 - [Vercelの標準保護](https://vercel.com/docs/deployment-protection)だけでは本番ドメインを本人限定にできない。[アプリ側の認証・認可](authentication.md)を必須とする。
 
