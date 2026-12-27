@@ -16,6 +16,14 @@ GPTの利用枠についても、5時間枠と週間枠の残量やリセット�
 
 移行後はVercelで運用し、本人認証には外部サービスを利用します。アプリ専用のデータベースは設けません。Todo機能は廃止する予定で、既存データの扱いは別途決定します。
 
+## 技術スタック
+
+| 分類 | 使用技術 |
+| --- | --- |
+| 言語・スタイル | ![TypeScript](https://img.shields.io/badge/-TypeScript-555.svg?logo=typescript&style=flat) ![JavaScript](https://img.shields.io/badge/-JavaScript-276DC3.svg?logo=javascript&style=flat) ![CSS3](https://img.shields.io/badge/-CSS3-1572B6.svg?logo=css3&style=flat) |
+| フレームワーク・ライブラリ | ![Next.js](https://img.shields.io/badge/-Next.js-000000?style=flat&logo=next.js) ![React](https://img.shields.io/badge/-React-555.svg?logo=react&style=flat) |
+| 実行環境 | ![Node.js](https://img.shields.io/badge/-Node.js-555.svg?logo=nodedotjs&style=flat) |
+
 ## 開発資料
 
 - [要件定義書](docs/要件定義書.md) — 初回リリースの範囲、受入基準、未決定事項
@@ -49,4 +57,4 @@ npm run dev
 
 ## ライセンス
 
-[MITライセンス](LICENSE)
+[![MITライセンス](https://img.shields.io/badge/license-MIT-blue.svg?style=flat)](LICENSE)
