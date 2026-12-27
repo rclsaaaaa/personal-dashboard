@@ -28,7 +28,9 @@
 - Keep code identifiers, command output, and quoted source text in their original form when needed for clarity.
 
 ## Pull request creation
-- Use a short title that clearly describes the change and follows the repository's existing title conventions.
+- PRタイトルは必ず `接頭辞: 日本語の短い説明` の形式にする。
+  - マージ先が `staging` または `main` の場合は、変更内容にかかわらず `release:` を使う（例：`release: 資料名とREADMEの日本語化をstagingに反映`）。
+  - `develop` などその他のブランチ向けでは、PR全体の主な変更内容に合わせてConventional Commitsの接頭辞を選ぶ（例：`feat:`、`fix:`、`docs:`、`ci:`）。
 - Write the PR body in Japanese and follow `.github/pull_request_template.md` without changing its headings.
 - In the overview, explain the purpose of the PR and its main changes.
 - When later commits change the scope, update the PR body to match the complete current diff.

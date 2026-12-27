@@ -4,7 +4,7 @@
 
 ## 1. 認可方式の比較
 
-[Auth0で本人を確認](authentication.md)した後、Next.jsのサーバー側でGoogleに接続する。利用者のGoogleアカウントと、プログラムに閲覧権限を与えるサービスアカウントは別の主体である。
+[Auth0で本人を確認](本人認証とセッション管理.md)した後、Next.jsのサーバー側でGoogleに接続する。利用者のGoogleアカウントと、プログラムに閲覧権限を与えるサービスアカウントは別の主体である。
 
 | 方式 | 特徴と判断 |
 |---|---|
@@ -19,7 +19,7 @@
 Google Cloudは1プロジェクト、[サービスアカウント](https://cloud.google.com/iam/docs/service-account-overview)はstaging用と本番用の2つ。通常のGoogleアカウントを環境ごとに新規作成する必要はない。
 
 - 検証用にはダミーカレンダーとダミーファイル、本番用には本人のメインカレンダーと対象ファイルだけを個別に閲覧共有する。書き込み権限は不要。
-- [OIDCクレーム](https://vercel.com/docs/oidc/reference)で発行元、対象、チーム、プロジェクト、環境を限定する。Productionだけが本番用の権限を借用できることを検証する。[Previewの共有範囲](infrastructure.md)にも注意する。
+- [OIDCクレーム](https://vercel.com/docs/oidc/reference)で発行元、対象、チーム、プロジェクト、環境を限定する。Productionだけが本番用の権限を借用できることを検証する。[Previewの共有範囲](インフラと環境分離・監視・費用.md)にも注意する。
 - スコープは `calendar.events.readonly` と `spreadsheets.readonly`。ファイルIDや範囲はサーバー側で決定し、ブラウザから任意の参照先を指定させない。
 - [Sheetsの権限](https://developers.google.com/workspace/sheets/api/scopes)はファイル単位。既存の体重・所持金ファイルを直接共有する方針を採用した。専用ファイルへの転記と比べて反映遅延や管理負担を抑えられるが、取得範囲外のタブにも閲覧権限が及ぶ。権限範囲を縮小する場合はファイル分離を再検討する。
 
@@ -59,10 +59,10 @@ Google Cloudは1プロジェクト、[サービスアカウント](https://cloud
 
 ### GPT利用枠
 
-[Muse連携](muse-integration.md)の専用ファイルから最新1件を読む。記録時刻と両枠が同じ計測に属することを検証する。
+[Muse連携](Muse連携の技術調査.md)の専用ファイルから最新1件を読む。記録時刻と両枠が同じ計測に属することを検証する。
 
 ## 5. 制限とPoC
 
 [Calendar Standard Tier](https://developers.google.com/workspace/calendar/api/guides/quota)は毎分プロジェクトあたり10,000件、ユーザーあたり600件。[Sheets読み取り](https://developers.google.com/workspace/sheets/api/limits)はそれぞれ300件、60件。通常の初回表示は予定1回と各ファイル1回の計4回を想定し、認可、ページ分割、再試行は別に見積もる。
 
-PoCでは検証用の共有先だけ読めること、対象外のダミーファイルが拒否されること、日曜・月末・年末・終日・繰り返し・日跨ぎ、欠損・数式・残高0を確認する。権限不足や利用制限時の扱いは[性能・障害分離](performance.md)に従う。
+PoCでは検証用の共有先だけ読めること、対象外のダミーファイルが拒否されること、日曜・月末・年末・終日・繰り返し・日跨ぎ、欠損・数式・残高0を確認する。権限不足や利用制限時の扱いは[性能・障害分離](表示性能と障害分離.md)に従う。
