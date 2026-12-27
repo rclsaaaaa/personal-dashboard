@@ -1,13 +1,9 @@
-# TODO Management App
+# Personal Dashboard
 
 ## Overview
 
 This is a local TODO management application that allows users to create, update, and delete tasks.
 Authentication uses passkeys (WebAuthn), and data is stored in a local SQLite database.
-
-## App URL
-
-- todo app：https://next-todo-app1974.vercel.app/
 
 ## Features
 
