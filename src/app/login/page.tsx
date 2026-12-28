@@ -1,17 +1,17 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { startAuthentication, startRegistration, browserSupportsWebAuthn } from '@simplewebauthn/browser'
+
+// WebAuthnの対応状況はページ表示中に変わらないため、変更通知の購読は不要。
+const subscribe = () => () => {}
 
 export default function LoginPage() {
     const [displayName, setDisplayName] = useState('')
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
-    const [supported, setSupported] = useState(false)
+    const supported = useSyncExternalStore(subscribe, browserSupportsWebAuthn, () => false)
 
-    useEffect(() => {
-        setSupported(browserSupportsWebAuthn())
-    }, [])
     const login = async () => {
         setBusy(true); setError('')
         try {
