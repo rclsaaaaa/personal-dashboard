@@ -33,9 +33,9 @@ GPTの利用枠についても、5時間枠と週間枠の残量やリセット�
 
 ## 現行のTodoアプリをローカルで起動する
 
-現行アプリはNext.js 15、React 19、TypeScriptで実装しています。認証にはパスキー（WebAuthn）を使い、ユーザーごとのタスクをPrisma経由でSQLiteに保存します。
+現行アプリはNext.js 16、React 19、TypeScriptで実装しています。認証にはパスキー（WebAuthn）を使い、ユーザーごとのタスクをPrisma経由でSQLiteに保存します。
 
-Node.jsとnpmを用意し、リポジトリのルートで次のコマンドを順に実行します。CIではNode.js 20を使用しています。
+CIと同じNode.js 24系とnpmを用意し、リポジトリのルートで次のコマンドを順に実行します。
 
 ```sh
 npm ci
