@@ -4,6 +4,22 @@
 
 **現在は要件定義と技術調査を終え、既存のTodoアプリからの移行を進める段階です。** ローカルで起動すると、パスキーでログインして自分のタスクを管理できるTodoアプリが開きます。
 
+## 正式公開までの配信制限
+
+Vercelの初回作成は、この変更が `main` に入った後に行います。Production Branch を `main` にし、システム環境変数の自動公開を有効にします。
+
+- `npm run dev` と `VERCEL_ENV=preview` のビルドでは通常のアプリを使えます。develop・staging のPreviewはアクセスを制限し、ダミーデータだけを使います。
+- Productionと環境未指定のビルドでは、`next.config.ts` の `pageExtensions` で `src/app/route.holding.ts` だけをアプリの入口にします。通常のページ、認証API、Proxy、TodoのServer Actionsは配信しません。公開用の静的ファイルは別扱いなので、`public/` 等には非公開情報を置きません。
+- 判定はビルド時です。Preview成果物の本番への流用や本番ドメインの直接割り当ては避け、mainから再ビルドします。
+
+### ローカルでの確認
+
+PowerShellで `$env:VERCEL_ENV='production'` を設定し、`npm run build` の成功後に `npm run start -- -H 127.0.0.1 -p 3187` を実行します。別の端末でも同じ値を設定し、`node scripts/check-holding.mjs` で準備中画面、旧経路の拒否、Server Actionsの登録が空であることを確認します。サーバーを停止し、両端末で値を `preview` に変えてビルドから繰り返すと、通常のログイン導線を確認できます。確認後は両端末を閉じます。
+
+### 解除と復旧
+
+旧Todo・旧認証・検証専用経路を取り除き、stagingで本人限定アクセスと未認証時の拒否を確認してから解除します。専用PRで `next.config.ts` の分岐を外し、準備中ルートと確認スクリプトを削除して正式版のテストに切り替えます。Production相当で再検証し、承認後にdevelop → staging → mainの順に反映します。問題があれば承認のうえ、準備中画面を確認済みのProductionデプロイに戻します。
+
 ## ダッシュボードで確認できるようにする情報
 
 | 項目 | 表示する内容 | データの取得元 |
