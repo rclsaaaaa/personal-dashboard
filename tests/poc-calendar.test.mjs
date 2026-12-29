@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { syncAgenda } from '../src/lib/poc-google/agenda.ts'
 import { calendarConfig, calendarRange, readCalendar } from '../src/lib/poc-google/calendar.ts'
 
 const sunday = Date.parse('2027-01-03T14:59:59Z')
@@ -8,6 +9,38 @@ const timed = (summary, start, end) => ({ summary, start: { dateTime: start }, e
 const full = (summary, start, end) => ({ summary, start: { date: start }, end: { date: end } })
 const read = (r, request) => readCalendar(r, 'demo@group.calendar.google.com', 'dummy', request)
 const empty = () => Response.json({ items: [] })
+
+test('翌週では一覧を保持し、今週に戻ると名称変更・追加・削除を両日に反映する', async () => {
+    const now = Date.parse('2026-12-30T09:00:00+09:00')
+    const initial = await read(calendarRange(now), () => Response.json({ items: [
+        full('変更前', '2026-12-30', '2026-12-31'), full('削除予定', '2026-12-31', '2027-01-01'),
+    ] }))
+    const next = await read(calendarRange(now, initial.next), empty)
+    const retained = syncAgenda(initial.agenda, next.week)
+    assert.deepEqual(retained, initial.agenda)
+    const back = await read(calendarRange(now, next.previous), () => Response.json({ items: [
+        full('変更後', '2026-12-30', '2026-12-31'), full('追加', '2026-12-30', '2026-12-31'),
+    ] }))
+    const updated = syncAgenda(retained, back.week)
+    assert.deepEqual(updated, back.week.slice(2, 4))
+    assert.deepEqual(updated[0].events.map(e => e.title), ['変更後', '追加'])
+    assert.deepEqual(updated[1].events, [])
+})
+
+test('日曜から月曜に日付を跨いでも、週切替で重なる片方だけを更新する', async () => {
+    const initial = await read(range, () => Response.json({ items: [
+        full('元の予定', '2027-01-03', '2027-01-05'),
+    ] }))
+    const monday = sunday + 1000
+    const next = await read(calendarRange(monday, initial.next), () => Response.json({
+        items: [full('月曜の変更', '2027-01-04', '2027-01-05')],
+    }))
+    const moved = syncAgenda(initial.agenda, next.week)
+    assert.deepEqual(moved, [initial.agenda[0], next.week[0]])
+    assert.equal(moved[1].events[0].title, '月曜の変更')
+    const back = await read(calendarRange(monday, next.previous), empty)
+    assert.deepEqual(syncAgenda(moved, back.week), [{ date: '2027-01-03', events: [] }, next.week[0]])
+})
 
 test('専用フラグ付きのdevelop・staging Previewでのみ有効', () => {
     const env = {
