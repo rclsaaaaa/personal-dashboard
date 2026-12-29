@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { syncAgenda } from '@/lib/poc-google/agenda'
 import type { CalendarView } from '@/lib/poc-google/calendar'
 
 type Days = CalendarView['week']
@@ -51,7 +52,7 @@ export function Calendar() {
         setFailed(null)
         try {
             const data = await load(monday)
-            setView({ ...data, agenda: view.agenda })
+            setView({ ...data, agenda: syncAgenda(view.agenda, data.week) })
         } catch {
             setFailed(monday + ' の週')
         } finally {

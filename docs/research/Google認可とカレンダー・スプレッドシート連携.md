@@ -27,7 +27,7 @@ Google Cloudは1プロジェクト、[サービスアカウント](https://cloud
 
 [events.list](https://developers.google.com/workspace/calendar/api/v3/reference/events/list)に本人のカレンダーIDを明示する。サービスアカウントの `primary` に依存しない。他人の共有カレンダーは対象外。
 
-- 日本時間の月曜0時から翌月曜0時までと、今日・明日を含む範囲を初回にまとめて取得する。日曜は翌月曜分も含めて火曜0時まで取得する。週切り替えでは週表示だけを更新する。
+- 日本時間の月曜0時から翌月曜0時までと、今日・明日を含む範囲を初回にまとめて取得する。日曜は翌月曜分も含めて火曜0時まで取得する。週切替では切替先の7日分だけを取得し、一覧と日付が重なる日の予定にもその結果を反映する。
 - `timeMin` は終了日時の下限、`timeMax` は開始日時の上限で、ともに境界を含まない。日跨ぎの予定は重なる各日に表示する。[終日予定の終了日](https://developers.google.com/workspace/calendar/api/v3/reference/events)も含めない。
 - `singleEvents=true` で繰り返し予定を展開し、`orderBy=startTime`、`showDeleted=false` を使う。ページが分かれる場合は `nextPageToken` がなくなるまで取得する。
 - 表示用に予定名、開始・終了、識別子、状態、遷移先などに絞る。閲覧権限で詳細が隠れる予定は「予定あり」とする案。予定なしと取得失敗は区別する。
