@@ -1,7 +1,7 @@
 import { getVercelOidcToken } from '@vercel/oidc'
 import { IdentityPoolClient, gaxios } from 'google-auth-library'
 
-export async function issueToken(provider: string, account: string) {
+export async function issueToken(provider: string, account: string, scope: 'both' | 'calendar' = 'both') {
     const audience = '//iam.googleapis.com/' + provider
     const endpoint = 'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/' +
         account + ':generateAccessToken'
@@ -17,7 +17,7 @@ export async function issueToken(provider: string, account: string) {
             service_account_impersonation: { token_lifetime_seconds: 600 },
             scopes: [
                 'https://www.googleapis.com/auth/calendar.events.readonly',
-                'https://www.googleapis.com/auth/spreadsheets.readonly',
+                ...(scope === 'both' ? ['https://www.googleapis.com/auth/spreadsheets.readonly'] : []),
             ],
         })
         const { token } = await client.getAccessToken()
