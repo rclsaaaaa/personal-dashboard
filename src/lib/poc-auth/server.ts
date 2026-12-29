@@ -28,11 +28,15 @@ export function createPocAuth() {
     return { client, owner: { issuer: `https://${domain}/`, subject } }
 }
 
-export async function readDemo() {
+export async function withPocOwner<T>(read: () => Promise<T>) {
     const auth = createPocAuth()
     return readForOwner(
         auth?.owner ?? null,
         async () => (await auth?.client.getSession())?.user ?? null,
-        async () => ({ message: '本人確認済みのダミーデータ' }),
+        read,
     )
+}
+
+export function readDemo() {
+    return withPocOwner(async () => ({ message: '本人確認済みのダミーデータ' }))
 }
