@@ -111,6 +111,8 @@ test('読み取り専用の2スコープに限定し、IAMの借用拒否だけ�
     ])
     assert.equal(endpoint, 'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/' +
         config.preview + ':generateAccessToken')
+    assert.equal((await issueToken(config.provider, config.preview, 'calendar')).kind, 'issued')
+    assert.deepEqual(scopes, ['https://www.googleapis.com/auth/calendar.events.readonly'])
     for (const reason of ['IAM_PERMISSION_DENIED', 'SERVICE_DISABLED']) {
         mock.mock.mockImplementation(async () => {
             const details = [{ reason, metadata: { permission: 'iam.serviceAccounts.getAccessToken' } }]
