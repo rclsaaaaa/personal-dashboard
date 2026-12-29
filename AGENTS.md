@@ -9,6 +9,12 @@
 
 各PoCの完了報告前に、[PoC検証結果の更新手順](docs/poc/README.md)に従い、番号付きの個別資料と一覧を同じ変更で更新する。本人の採否判断、確認した範囲、未検証事項を区別し、根拠とリンクを照合する。
 
+# GitHub Issue運用
+
+- PRマージ時のIssue自動CloseはOFFに設定済み（本人確認済み）。
+- 設定変更の報告がない限り、再確認せず関連Issueとの正式リンクを設定してよい。
+- IssueのCloseは引き続き本人の明示承認後に行う。
+
 # Review instructions
 
 ## Code review
