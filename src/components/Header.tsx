@@ -8,7 +8,7 @@ import { LogOut } from 'lucide-react'
 export function Header() {
     const [busy, setBusy] = useState(false)
     const pathname = usePathname()
-    if (pathname === '/poc/owner') return null
+    if (pathname === '/poc/owner' || pathname === '/poc/weight') return null
     const isLoginPage = pathname === '/login'
     const logout = async () => {
         setBusy(true)
