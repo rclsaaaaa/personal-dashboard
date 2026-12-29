@@ -25,7 +25,7 @@ if (process.env.VERCEL_ENV === 'preview') {
 
   test('旧認証・PoC・Todoを配信しない', async () => {
     for (const path of ['/login', '/register', '/todos', '/api/todos',
-      '/auth/login', '/auth/callback', '/poc/owner', '/api/poc/owner',
+      '/auth/login', '/auth/callback', '/poc/owner', '/api/poc/owner', '/api/poc/google',
       '/api/auth/passkey/register/options', '/api/auth/passkey/register/verify',
       '/api/auth/passkey/authenticate/options', '/api/auth/passkey/authenticate/verify',
       '/api/auth/logout']) {
