@@ -1,12 +1,12 @@
 # Personal Dashboard
 
-予定、体重の推移、所持金をひとつの画面で確認できる、本人専用のダッシュボードを開発しています。データの記録や編集は、引き続きGoogleカレンダーやGoogleスプレッドシートで行います。
+予定、体重の推移、所持金、GPTの利用枠をひとつの画面で確認できる、本人専用のダッシュボードを開発しています。データの記録や編集は、引き続き元のサービスで行います。
 
-**現在は要件定義と技術調査を終え、既存のTodoアプリからの移行を進める段階です。** ローカルで起動すると、パスキーでログインして自分のタスクを管理できるTodoアプリが開きます。
+**全9件のPoC（技術検証）を終え、基本設計の準備を進めています。** ダッシュボードはまだ正式公開していません。ローカルで起動すると、従来のTodoアプリが開きます。各PoCの反映先と未検証事項は[PoC検証結果](docs/poc/README.md)にまとめています。
 
 ## 正式公開までの配信制限
 
-Vercelの初回作成は、この変更が `main` に入った後に行います。Production Branch を `main` にし、システム環境変数の自動公開を有効にします。
+Vercelでは `develop` と `staging` をPreview、`main` をProductionとして使用します。正式公開まではProductionで準備中画面だけを配信します。
 
 - `npm run dev` と `VERCEL_ENV=preview` のビルドでは通常のアプリを使えます。develop・staging のPreviewはアクセスを制限し、ダミーデータだけを使います。
 - Productionと環境未指定のビルドでは、`next.config.ts` の `pageExtensions` で `src/app/route.holding.ts` だけをアプリの入口にします。通常のページ、認証API、Proxy、TodoのServer Actionsは配信しません。公開用の静的ファイルは別扱いなので、`public/` 等には非公開情報を置きません。
@@ -27,10 +27,9 @@ PowerShellで `$env:VERCEL_ENV='production'` を設定し、`npm run build` の�
 | 予定 | 週ごとのカレンダーと、今日・明日の予定一覧 | Googleカレンダー |
 | 体重 | 最新の記録と、日平均・1週間平均・2週間平均の推移 | Googleスプレッドシート |
 | 所持金 | 当月の所持金 | Googleスプレッドシート |
+| GPT利用枠 | 5時間枠・週間枠の使用率、残量率、リセット日時 | Museが専用のGoogleスプレッドシートに転記した最新の記録 |
 
-GPTの利用枠についても、5時間枠と週間枠の残量やリセット日時を表示する予定です。初回リリースに含められるかは、Museとの連携を検証して判断します。
-
-移行後はVercelで運用し、本人認証には外部サービスを利用します。アプリ専用のデータベースは設けません。Todo機能は廃止する予定で、既存データの扱いは別途決定します。
+初回リリースには上記4項目を含めます。本人認証にはAuth0を使い、本人確認後にサーバーからGoogleのデータを読み取ります。ダッシュボード専用のデータベースは設けません。Todo機能は廃止する予定で、既存データの扱いは別途決定します。
 
 ## 技術スタック
 
@@ -39,12 +38,14 @@ GPTの利用枠についても、5時間枠と週間枠の残量やリセット�
 | 言語・スタイル | ![TypeScript](https://img.shields.io/badge/-TypeScript-555.svg?logo=typescript&style=flat) ![JavaScript](https://img.shields.io/badge/-JavaScript-276DC3.svg?logo=javascript&style=flat) ![CSS3](https://img.shields.io/badge/-CSS3-1572B6.svg?logo=css3&style=flat) |
 | フレームワーク・ライブラリ | ![Next.js](https://img.shields.io/badge/-Next.js-000000?style=flat&logo=next.js) ![React](https://img.shields.io/badge/-React-555.svg?logo=react&style=flat) |
 | 実行環境 | ![Node.js](https://img.shields.io/badge/-Node.js-555.svg?logo=nodedotjs&style=flat) |
-| ホスティング（移行後） | ![Vercel](https://img.shields.io/badge/-Vercel-000000?style=flat&logo=vercel) |
+| ホスティング | ![Vercel](https://img.shields.io/badge/-Vercel-000000?style=flat&logo=vercel) |
 
 ## 開発資料
 
 - [要件定義書](docs/要件定義書.md) — 初回リリースの範囲、受入基準、未決定事項
 - [技術調査結果](docs/research/README.md) — 既存アプリの構成、移行方針、外部サービスとの連携方法
+- [PoC検証結果](docs/poc/README.md) — 採用した方式、検証範囲、基本設計で守る条件
+- [移行前のTodoアプリのしくみ](WEB_APP_GUIDE.md) — 旧認証とタスク保存の流れを学ぶための資料
 - [開発ルール](AGENTS.md) — Codexを使ったAI駆動開発の目的と進め方
 
 ## 現行のTodoアプリをローカルで起動する
