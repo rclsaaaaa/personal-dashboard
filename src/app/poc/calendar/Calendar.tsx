@@ -6,7 +6,7 @@ import type { CalendarView } from '@/lib/poc-google/calendar'
 
 type Days = CalendarView['week']
 
-function Schedule({ days }: { days: Days }) {
+export function Schedule({ days }: { days: Days }) {
     return days.map(({ date, events }, index) => (
         <article key={date} className="rounded border p-3">
             <h3 className="font-semibold">

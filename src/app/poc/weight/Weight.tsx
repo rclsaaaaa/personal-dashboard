@@ -8,7 +8,7 @@ const colors = ['#0369a1', '#b45309', '#047857']
 const format = (value: number | null | 'invalid') =>
     value === null ? '—' : value === 'invalid' ? '要確認' : value.toLocaleString('ja-JP')
 
-function Trend({ history, days }: { history: WeightHistory; days: number }) {
+export function Trend({ history, days }: { history: WeightHistory; days: number }) {
     const rows = period(history, days)
     const numbers = rows.flatMap(row => row.averages).filter(v => typeof v === 'number')
     if (!numbers.length && rows.every(row => row.averages.every(v => v === null))) {

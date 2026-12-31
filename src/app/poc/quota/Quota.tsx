@@ -14,7 +14,7 @@ function WindowCard({ title, data }: { title: string; data: QuotaSnapshot['fiveH
     </section>
 }
 
-function Snapshot({ data }: { data: QuotaSnapshot }) {
+export function Snapshot({ data }: { data: QuotaSnapshot }) {
     return <div className="space-y-4">
         <p className="text-sm">画面更新 {japanTime(data.updatedAt)} 時点（すべて日本時間）</p>
         <div className="space-y-1 text-sm font-medium text-amber-900">
