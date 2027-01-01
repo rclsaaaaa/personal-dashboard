@@ -1,0 +1,108 @@
+name: Discord CI notifications
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: read
+
+jobs:
+  notify:
+    name: Notify Discord
+    # workflow_run はフォークからのPRでもSecretsを利用できるため、同一リポジトリに限定する。
+    if: >-
+      github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') &&
+      (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # PRのコードや成果物は使わず、GitHubのイベントとジョブ情報だけを読む。
+      - name: Send CI result
+        shell: node {0}
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_CI_WEBHOOK_URL }}
+          USER_ID: ${{ secrets.DISCORD_CI_USER_ID }}
+          ACTIONS_TOKEN: ${{ github.token }}
+        run: |
+          const env = process.env
+          const { readFileSync } = require('node:fs')
+          const { workflow_run: run } = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8'))
+
+          async function getJobs() {
+            const url = env.GITHUB_API_URL + '/repos/' + env.GITHUB_REPOSITORY +
+              '/actions/runs/' + run.id + '/attempts/' + run.run_attempt + '/jobs?per_page=100'
+            const response = await fetch(url, {
+              headers: { Authorization: 'Bearer ' + env.ACTIONS_TOKEN },
+              redirect: 'error',
+              signal: AbortSignal.timeout(10000),
+            })
+            if (!response.ok) throw new Error('Failed to load jobs')
+            return (await response.json()).jobs
+          }
+
+          async function notify() {
+            if (!env.WEBHOOK) {
+              console.log('::warning::Discord webhook unavailable. Skipping notification.')
+              return
+            }
+            const failed = run.conclusion === 'failure'
+            const mention = failed && /^\d{17,20}$/.test(env.USER_ID)
+            if (failed && !mention) {
+              console.log('::warning::Set DISCORD_CI_USER_ID to enable failure mentions.')
+            }
+
+            const repo = env.GITHUB_REPOSITORY
+            const base = env.GITHUB_SERVER_URL + '/' + repo
+            const pr = run.event === 'pull_request' ? run.pull_requests?.[0] : undefined
+            const branch = (run.head_branch || run.head_sha) + (pr ? ' → ' + pr.base.ref : '')
+            const jobs = failed ? await getJobs().catch(() => {
+              console.log('::warning::Could not load CI jobs. Sending the run summary.')
+              return []
+            }) : []
+            const failures = jobs.filter(job => job.conclusion === 'failure').map(job => job.name)
+            const duration = Date.parse(run.updated_at) - Date.parse(run.run_started_at)
+            const fields = [
+              { name: 'Repository', value: repo },
+              { name: 'Branch', value: '`' + branch.replaceAll('`', '｀').slice(0, 1000) + '`' },
+            ]
+            if (run.event === 'pull_request') {
+              const title = run.display_title.replace(/[\r\n`]/g, ' ').slice(0, 250)
+              const link = pr ? '[#' + pr.number + '](' + base + '/pull/' + pr.number + ') ' : ''
+              fields.push({ name: 'PR', value: link + '`' + title + '`' })
+            }
+            if (failed) fields.push({ name: 'Failed Job', value: failures.join(', ').slice(0, 1000) || '実行ログを確認' })
+            fields.push(
+              { name: 'Commit', value: run.head_sha.slice(0, 7), inline: true },
+              { name: 'CI', value: duration >= 0 ? Math.round(duration / 1000) + '秒' : '計測不可', inline: true },
+            )
+
+            const url = new URL(env.WEBHOOK)
+            url.searchParams.set('wait', 'true')
+            const response = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              redirect: 'error',
+              signal: AbortSignal.timeout(10000),
+              body: JSON.stringify({
+                content: mention ? '<@' + env.USER_ID + '>' : undefined,
+                allowed_mentions: { parse: [], users: mention ? [env.USER_ID] : [] },
+                embeds: [{
+                  title: failed ? '🔴 CI Failed' : '🟢 CI Passed',
+                  color: failed ? 0xed4245 : 0x57f287,
+                  url: run.html_url + '/attempts/' + run.run_attempt,
+                  fields,
+                }],
+              }),
+            })
+            if (!response.ok) throw new Error('Discord request failed')
+          }
+
+          // 例外にはWebhook URLが含まれ得るため、固定文だけを出力する。
+          notify().catch(() => {
+            console.log('::error::Could not send Discord notification.')
+            process.exitCode = 1
+          })
