@@ -12,7 +12,13 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
+    outputs:
+      seconds: ${{ steps.duration.outputs.seconds }}
     steps:
+      - name: Record start time
+        id: start
+        continue-on-error: true
+        run: echo "time=$(date +%s)" >> "$GITHUB_OUTPUT"
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Set up Node.js
@@ -24,3 +30,84 @@ jobs:
         run: npm ci
       - name: Run ESLint
         run: npm run lint
+      - name: Measure duration
+        id: duration
+        if: ${{ !cancelled() && steps.start.outputs.time != '' }}
+        continue-on-error: true
+        run: echo "seconds=$(( $(date +%s) - ${{ steps.start.outputs.time }} ))" >> "$GITHUB_OUTPUT"
+
+  notify:
+    name: Notify Discord
+    needs: [lint]
+    if: ${{ !cancelled() && (needs.lint.result == 'success' || needs.lint.result == 'failure') }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    continue-on-error: true
+    timeout-minutes: 2
+    steps:
+      # PRのコードは実行せず、タイトルなどは環境変数経由でデータとして扱う。
+      - name: Send CI result
+        shell: node {0}
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_CI_WEBHOOK_URL }}
+          USER_ID: ${{ secrets.DISCORD_CI_USER_ID }}
+          RESULT: ${{ needs.lint.result }}
+          SECONDS_ELAPSED: ${{ needs.lint.outputs.seconds }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          async function notify() {
+            const env = process.env
+            if (!env.WEBHOOK) {
+              console.log('::warning::Discord webhook unavailable. Skipping notification.')
+              return
+            }
+            const failed = env.RESULT === 'failure'
+            const mention = failed && /^\d{17,20}$/.test(env.USER_ID)
+            if (failed && !mention) {
+              console.log('::warning::Set DISCORD_CI_USER_ID to enable failure mentions.')
+            }
+
+            const repo = env.GITHUB_REPOSITORY
+            const base = env.GITHUB_SERVER_URL + '/' + repo
+            const branch = env.PR_NUMBER
+              ? env.GITHUB_HEAD_REF + ' → ' + env.GITHUB_BASE_REF
+              : env.GITHUB_REF_NAME
+            const fields = [
+              { name: 'Repository', value: repo },
+              { name: 'Branch', value: '`' + branch.replaceAll('`', '｀').slice(0, 1000) + '`' },
+            ]
+            if (env.PR_NUMBER) {
+              const title = env.PR_TITLE.replace(/[\r\n`]/g, ' ').slice(0, 250)
+              fields.push({ name: 'PR', value: '[#' + env.PR_NUMBER + '](' + base + '/pull/' + env.PR_NUMBER + ') `' + title + '`' })
+            }
+            if (failed) fields.push({ name: 'Failed Job', value: 'Lint' })
+            fields.push(
+              { name: 'Commit', value: env.COMMIT.slice(0, 7), inline: true },
+              { name: 'Lint', value: env.SECONDS_ELAPSED ? env.SECONDS_ELAPSED + '秒' : '計測不可', inline: true },
+            )
+
+            const url = new URL(env.WEBHOOK)
+            url.searchParams.set('wait', 'true')
+            const response = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              redirect: 'error',
+              signal: AbortSignal.timeout(10000),
+              body: JSON.stringify({
+                content: mention ? '<@' + env.USER_ID + '>' : undefined,
+                allowed_mentions: { parse: [], users: mention ? [env.USER_ID] : [] },
+                embeds: [{
+                  title: failed ? '🔴 CI Failed' : '🟢 CI Passed',
+                  color: failed ? 0xed4245 : 0x57f287,
+                  url: base + '/actions/runs/' + env.GITHUB_RUN_ID + '/attempts/' + env.GITHUB_RUN_ATTEMPT,
+                  fields,
+                }],
+              }),
+            })
+            if (!response.ok) console.log('::warning::Discord notification failed (HTTP ' + response.status + ').')
+          }
+
+          // 例外にはWebhook URLが含まれ得るため、固定文だけを出力する。
+          notify().catch(() => console.log('::warning::Could not send Discord notification.'))
