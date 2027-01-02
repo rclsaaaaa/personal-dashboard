@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'">
+  <title>画面モック | Personal Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="mock.js" defer></script>
+</head>
+<body>
+  <div id="viewport" class="auto">
+    <div id="dashboard">
+      <header>
+        <h1><span>2027年</span>6月16日 <em>水曜日</em></h1>
+        <span id="updated" role="status"></span>
+        <div class="actions">
+          <button id="refresh">更新</button>
+          <button id="theme"></button>
+          <button id="logout">ログアウト</button>
+        </div>
+      </header>
+      <main>
+        <section id="agenda"></section>
+        <section id="week"></section>
+        <section id="weight"></section>
+        <div id="balances">
+          <section id="cash"></section>
+          <section id="quota"></section>
+        </div>
+      </main>
+    </div>
+    <section id="login" hidden>
+      <h2>マイダッシュボード</h2>
+      <p>本人確認の画面へ進みます。</p>
+      <button id="enter">ログイン</button>
+
+    </section>
+  </div>
+  <details id="settings">
+    <summary>モック設定</summary>
+    <nav aria-label="モック設定">
+      <select id="width" aria-label="表示幅">
+        <option value="auto">画面に合わせる</option>
+        <option value="tablet">縮小 960px</option>
+        <option value="phone">スマホ 390px</option>
+      </select>
+      <select id="sample" aria-label="表示例">
+        <option value="normal">通常表示</option>
+        <option value="loading">読み込み中</option>
+        <option value="empty">予定なし・未入力</option>
+        <option value="busy">予定多数・長いタイトル</option>
+        <option value="noEvents">今日のみ予定なし</option>
+        <option value="gap">体重の連続欠損</option>
+        <option value="unmeasured">体重 本日未測定</option>
+        <option value="zero">所持金 0円</option>
+        <option value="small">所持金 1桁</option>
+        <option value="negative">所持金 負数</option>
+        <option value="large">所持金 9桁</option>
+        <option value="invalid">所持金 要確認</option>
+        <option value="missing">所持金 対象不明</option>
+        <option value="cashError">所持金 取得失敗</option>
+        <option value="quotaError">GPT利用枠 取得失敗</option>
+        <option value="agendaError">予定 取得失敗</option>
+        <option value="reference">参考値</option>
+        <option value="lateCheck">観測・確認の遅延</option>
+        <option value="lateWrite">転記まで遅延</option>
+        <option value="error">体重のみ取得失敗</option>
+        <option value="low">残量の警告境界（10%・11%）</option>
+        <option value="limit">上限到達・週間枠残り8%</option>
+        <option value="reset">リセット後</option>
+        <option value="stale">古い参考値</option>
+      </select>
+    </nav>
+  </details>
+  <dialog><h2></h2><p>外部サービスへの移動はこのプレビューでは行いません。</p><form method="dialog"><button>閉じる</button></form></dialog>
+</body>
+</html>
